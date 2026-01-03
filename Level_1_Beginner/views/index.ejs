@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cognifyz Task 2</title>
+    <style>
+        /* INLINE STYLES (Task Requirement) */
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #e9ecef; display: flex; justify-content: center; padding-top: 50px; }
+        .container { background: white; padding: 2rem; border-radius: 12px; box-shadow: 0 8px 16px rgba(0,0,0,0.1); width: 400px; }
+        h2 { text-align: center; color: #495057; margin-bottom: 20px; }
+        
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; color: #6c757d; font-weight: 500; }
+        input { width: 100%; padding: 10px; border: 2px solid #ced4da; border-radius: 6px; box-sizing: border-box; transition: border-color 0.3s; }
+        input:focus { border-color: #80bdff; outline: none; }
+        
+        button { width: 100%; padding: 12px; background-color: #007bff; color: white; border: none; border-radius: 6px; font-size: 16px; cursor: pointer; transition: background 0.3s; }
+        button:hover { background-color: #0056b3; }
+
+        .message { padding: 10px; border-radius: 6px; margin-top: 15px; text-align: center; }
+        .success { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .error { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        
+        /* Client-side error message */
+        #client-error { color: red; font-size: 0.9em; margin-bottom: 10px; display: none; text-align: center; }
+
+        .storage-list { margin-top: 20px; border-top: 1px solid #eee; padding-top: 10px; }
+        .storage-list h3 { font-size: 16px; color: #333; }
+        .storage-list ul { list-style: none; padding: 0; }
+        .storage-list li { background: #f8f9fa; padding: 5px 10px; margin-bottom: 5px; border-radius: 4px; font-size: 14px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Internship Task 2</h2>
+        
+        <div id="client-error"></div>
+
+        <form id="regForm" action="/submit" method="POST">
+            <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" id="name" name="name" placeholder="Min 3 characters">
+            </div>
+
+            <div class="form-group">
+                <label>Email Address</label>
+                <input type="email" id="email" name="email" placeholder="example@mail.com">
+            </div>
+
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="password" name="password" placeholder="Min 6 characters">
+            </div>
+
+            <div class="form-group">
+                <label>Age</label>
+                <input type="number" id="age" name="age" placeholder="Must be 18+">
+            </div>
+            
+            <button type="submit">Submit Registration</button>
+        </form>
+
+        <!-- Server Responses -->
+        <% if (message) { %>
+            <div class="message success"><%= message %></div>
+        <% } %>
+
+        <% if (error) { %>
+            <div class="message error"><%= error %></div>
+        <% } %>
+
+        <!-- Display Temporary Storage -->
+        <% if (data && data.length > 0) { %>
+            <div class="storage-list">
+                <h3>Temporary Storage (Server Memory):</h3>
+                <ul>
+                    <% data.forEach(function(user) { %>
+                        <li>✅ <strong><%= user.name %></strong> (<%= user.email %>)</li>
+                    <% }); %>
+                </ul>
+            </div>
+        <% } %>
+    </div>
+
+    <!-- CLIENT SIDE VALIDATION SCRIPT -->
+    <script>
+        document.getElementById('regForm').addEventListener('submit', function(event) {
+            const name = document.getElementById('name').value;
+            const password = document.getElementById('password').value;
+            const age = document.getElementById('age').value;
+            const errorDiv = document.getElementById('client-error');
+            
+            let errorMessage = "";
+
+            // Basic Client-Side Logic
+            if (name.length < 3) {
+                errorMessage = "Client Error: Name is too short!";
+            } else if (password.length < 6) {
+                errorMessage = "Client Error: Password must be 6+ chars!";
+            } else if (age < 18) {
+                errorMessage = "Client Error: You are too young!";
+            }
+
+            if (errorMessage) {
+                // Stop the form from sending to server
+                event.preventDefault();
+                errorDiv.innerText = errorMessage;
+                errorDiv.style.display = "block";
+            } else {
+                errorDiv.style.display = "none";
+            }
+        });
+    </script>
+</body>
+</html>

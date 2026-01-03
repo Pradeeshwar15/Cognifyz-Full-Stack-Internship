@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Level 3 Task 6: Secure System</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #f4f4f9; padding: 20px; display: flex; flex-direction: column; align-items: center; min-height: 100vh; justify-content: center; }
+        .container { width: 100%; max-width: 500px; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        h2 { text-align: center; color: #333; margin-bottom: 20px; }
+        
+        input, select { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; }
+        button { width: 100%; padding: 12px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; margin-top: 10px; }
+        button:hover { background: #0056b3; }
+        .btn-red { background: #dc3545; }
+        
+        .hidden { display: none; }
+        
+        /* List Items */
+        li { background: #f8f9fa; border-bottom: 1px solid #eee; padding: 15px; margin-top: 10px; display: flex; justify-content: space-between; align-items: center; border-radius: 4px; }
+        .delete-btn { width: auto; padding: 5px 10px; margin: 0; background: #dc3545; font-size: 0.8rem; }
+    </style>
+</head>
+<body>
+
+<!-- LOGIN SECTION -->
+<div id="authSection" class="container">
+    <h2>🔐 Intern Login</h2>
+    <input type="text" id="username" placeholder="Username">
+    <input type="password" id="password" placeholder="Password">
+    <button onclick="login()">Login</button>
+    <button onclick="register()" style="background: #28a745;">Register New User</button>
+    <p id="msg" style="text-align: center; color: red; margin-top: 10px;"></p>
+</div>
+
+<!-- DASHBOARD SECTION (Hidden until login) -->
+<div id="dashboardSection" class="container hidden">
+    <h2>👨‍💻 Management Dashboard</h2>
+    <div style="display: flex; gap: 10px;">
+        <input type="text" id="iName" placeholder="Intern Name">
+        <select id="iRole">
+            <option value="Full Stack">Full Stack</option>
+            <option value="Data Science">Data Science</option>
+        </select>
+    </div>
+    <button onclick="addIntern()">Add Intern</button>
+    
+    <ul id="list"></ul>
+    
+    <button class="btn-red" onclick="logout()">Logout</button>
+</div>
+
+<script>
+    let TOKEN = localStorage.getItem('token');
+
+    // Show dashboard if already logged in
+    if (TOKEN) showDashboard();
+
+    // --- AUTH FUNCTIONS ---
+    async function login() {
+        const u = document.getElementById('username').value;
+        const p = document.getElementById('password').value;
+        
+        const res = await fetch('/api/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username: u, password: p })
+        });
+        const data = await res.json();
+        
+        if (res.ok) {
+            TOKEN = data.token;
+            localStorage.setItem('token', TOKEN);
+            showDashboard();
+        } else {
+            document.getElementById('msg').innerText = data.error;
+        }
+    }
+
+    async function register() {
+        const u = document.getElementById('username').value;
+        const p = document.getElementById('password').value;
+        const res = await fetch('/api/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username: u, password: p })
+        });
+        const data = await res.json();
+        document.getElementById('msg').innerText = data.message || data.error;
+        document.getElementById('msg').style.color = res.ok ? 'green' : 'red';
+    }
+
+    function logout() {
+        localStorage.removeItem('token');
+        location.reload();
+    }
+
+    function showDashboard() {
+        document.getElementById('authSection').classList.add('hidden');
+        document.getElementById('dashboardSection').classList.remove('hidden');
+        loadInterns();
+    }
+
+    // --- DATA FUNCTIONS ---
+    async function loadInterns() {
+        const res = await fetch('/api/interns', {
+            headers: { 'Authorization': TOKEN }
+        });
+        const data = await res.json();
+        
+        const list = document.getElementById('list');
+        list.innerHTML = "";
+        data.forEach(i => {
+            list.innerHTML += `
+                <li>
+                    <span><strong>${i.name}</strong> - ${i.role}</span>
+                    <button class="delete-btn" onclick="deleteIntern('${i._id}')">Delete</button>
+                </li>`;
+        });
+    }
+
+    async function addIntern() {
+        const name = document.getElementById('iName').value;
+        const role = document.getElementById('iRole').value;
+        
+        await fetch('/api/interns', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': TOKEN },
+            body: JSON.stringify({ name, role })
+        });
+        document.getElementById('iName').value = "";
+        loadInterns();
+    }
+
+    async function deleteIntern(id) {
+        if(confirm("Delete?")) {
+            await fetch(`/api/interns/${id}`, {
+                method: 'DELETE',
+                headers: { 'Authorization': TOKEN }
+            });
+            loadInterns();
+        }
+    }
+</script>
+
+</body>
+</html>

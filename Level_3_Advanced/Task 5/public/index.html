@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Level 3 Task 5: API Interaction</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #f4f4f9; padding: 20px; display: flex; flex-direction: column; align-items: center; }
+        .container { width: 100%; max-width: 600px; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        h2 { text-align: center; color: #333; }
+        
+        /* Input Group */
+        .input-group { display: flex; gap: 10px; margin-bottom: 20px; }
+        input, select { padding: 10px; border: 1px solid #ddd; border-radius: 4px; flex: 1; }
+        button#addBtn { padding: 10px 20px; background: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
+        button#addBtn:hover { background: #218838; }
+
+        /* List Styling */
+        ul { list-style: none; padding: 0; }
+        li { background: #fff; border-bottom: 1px solid #eee; padding: 15px; display: flex; justify-content: space-between; align-items: center; }
+        li:last-child { border-bottom: none; }
+        .info strong { display: block; font-size: 1.1em; color: #444; }
+        .info span { font-size: 0.9em; color: #777; }
+        .delete-btn { background: #dc3545; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Intern Management System</h2>
+
+    <!-- ADD NEW INTERN -->
+    <div class="input-group">
+        <input type="text" id="name" placeholder="Enter Name">
+        <select id="role">
+            <option value="Full Stack">Full Stack</option>
+            <option value="Data Science">Data Science</option>
+            <option value="AI Engineer">AI Engineer</option>
+        </select>
+        <button id="addBtn" onclick="addIntern()">Add</button>
+    </div>
+
+    <!-- LIST OF INTERNS -->
+    <ul id="list"></ul>
+</div>
+
+<script>
+    const API_URL = '/api/interns';
+
+    // 1. Fetch and Display Data
+    async function loadInterns() {
+        const res = await fetch(API_URL);
+        const data = await res.json();
+        const list = document.getElementById('list');
+        list.innerHTML = ""; // Clear current list
+
+        data.forEach(intern => {
+            list.innerHTML += `
+                <li>
+                    <div class="info">
+                        <strong>${intern.name}</strong>
+                        <span>${intern.role} (${intern.status})</span>
+                    </div>
+                    <button class="delete-btn" onclick="deleteIntern(${intern.id})">Delete</button>
+                </li>
+            `;
+        });
+    }
+
+    // 2. Add Data
+    async function addIntern() {
+        const name = document.getElementById('name').value;
+        const role = document.getElementById('role').value;
+        if (!name) return alert("Enter a name!");
+
+        await fetch(API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, role })
+        });
+        
+        document.getElementById('name').value = ""; // Clear input
+        loadInterns(); // Refresh list
+    }
+
+    // 3. Delete Data
+    async function deleteIntern(id) {
+        if(confirm("Delete this intern?")) {
+            await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
+            loadInterns();
+        }
+    }
+
+    // Load on start
+    loadInterns();
+</script>
+
+</body>
+</html>

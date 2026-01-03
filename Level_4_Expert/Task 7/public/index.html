@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Level 4: External API</title>
+    <style>
+        body { font-family: 'Courier New', Courier, monospace; background: #282c34; color: white; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .card { background: #3c4048; padding: 40px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); text-align: center; max-width: 600px; width: 90%; }
+        h1 { color: #61dafb; margin-bottom: 20px; }
+        .quote-box { margin: 30px 0; min-height: 100px; display: flex; flex-direction: column; justify-content: center; }
+        .quote-text { font-size: 1.2rem; font-style: italic; color: #e0e0e0; }
+        .author { margin-top: 15px; font-weight: bold; color: #98c379; }
+        button { padding: 12px 25px; font-size: 1rem; cursor: pointer; background: #61dafb; color: #282c34; border: none; border-radius: 5px; font-weight: bold; transition: transform 0.2s; }
+        button:hover { transform: scale(1.05); background: #4fa8d1; }
+        .badge { background: #d19a66; color: black; padding: 3px 8px; border-radius: 4px; font-size: 0.8rem; margin-top: 10px; display: inline-block; }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h1>⚡ Dev Motivation</h1>
+        <p>Level 4: External API Integration</p>
+        
+        <div class="quote-box">
+            <p id="text" class="quote-text">"Code is like humor. When you have to explain it, it’s bad."</p>
+            <p id="author" class="author">- Cory House</p>
+            <div id="tags"></div>
+        </div>
+
+        <button onclick="getNewQuote()">Get New Quote</button>
+    </div>
+
+    <script>
+        async function getNewQuote() {
+            const textEl = document.getElementById('text');
+            const authorEl = document.getElementById('author');
+            const tagsEl = document.getElementById('tags');
+            
+            // Show loading state
+            textEl.innerText = "Connecting to external API...";
+            textEl.style.opacity = 0.5;
+
+            try {
+                // Call OUR server, which calls the EXTERNAL server
+                const res = await fetch('/api/quote');
+                const data = await res.json();
+
+                if (data.error) throw new Error(data.details);
+
+                // Update UI
+                textEl.innerText = `"${data.content}"`;
+                authorEl.innerText = `- ${data.author}`;
+                tagsEl.innerHTML = data.tags.map(t => `<span class="badge">${t}</span>`).join(" ");
+                
+            } catch (err) {
+                textEl.innerText = "Error fetching quote. Try again.";
+                console.error(err);
+            } finally {
+                textEl.style.opacity = 1;
+            }
+        }
+    </script>
+</body>
+</html>

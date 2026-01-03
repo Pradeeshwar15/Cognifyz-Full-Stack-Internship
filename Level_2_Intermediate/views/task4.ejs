@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task 4: Dynamic DOM</title>
+    <!-- Bootstrap for layout -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f4f7f6; font-family: 'Segoe UI', sans-serif; }
+        .nav-pills .nav-link.active { background-color: #764ba2; }
+        .nav-link { color: #555; cursor: pointer; }
+        .card { border: none; shadow: 0 4px 8px rgba(0,0,0,0.05); }
+        
+        /* Password Strength Colors */
+        .strength-bar { height: 5px; transition: width 0.3s, background-color 0.3s; width: 0%; }
+        .weak { background-color: #dc3545; width: 33%; }
+        .medium { background-color: #ffc107; width: 66%; }
+        .strong { background-color: #28a745; width: 100%; }
+
+        /* Sections for Client-Side Routing */
+        .page-section { display: none; animation: fadeIn 0.5s; }
+        .active-section { display: block; }
+        
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+<div class="container mt-5">
+    <h2 class="text-center mb-4 fw-bold text-secondary">Level 2: Task 4</h2>
+    
+    <!-- CLIENT-SIDE ROUTING NAVIGATION -->
+    <ul class="nav nav-pills justify-content-center mb-5">
+        <li class="nav-item">
+            <a class="nav-link active" onclick="switchRoute('formSection', this)">1. Complex Validation</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" onclick="switchRoute('listSection', this)">2. Dynamic DOM List</a>
+        </li>
+    </ul>
+
+    <!-- SECTION 1: COMPLEX FORM VALIDATION -->
+    <div id="formSection" class="page-section active-section">
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="card p-4">
+                    <h4 class="mb-3">Secure Registration</h4>
+                    <form id="secureForm">
+                        <div class="mb-3">
+                            <label>Username</label>
+                            <input type="text" class="form-control" id="username">
+                            <small class="text-danger" id="userError"></small>
+                        </div>
+                        <div class="mb-3">
+                            <label>Password</label>
+                            <input type="password" class="form-control" id="password" onkeyup="checkStrength()">
+                            <!-- Dynamic DOM: Strength Meter -->
+                            <div class="progress mt-2" style="height: 5px;">
+                                <div id="strengthBar" class="strength-bar"></div>
+                            </div>
+                            <small id="strengthText" class="text-muted" style="font-size: 0.8rem;">Strength: None</small>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100" id="submitBtn" disabled>Register</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECTION 2: DYNAMIC DOM MANIPULATION -->
+    <div id="listSection" class="page-section">
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="card p-4">
+                    <h4 class="mb-3">Dynamic Task Tracker</h4>
+                    <div class="input-group mb-3">
+                        <input type="text" id="taskInput" class="form-control" placeholder="New task name...">
+                        <button class="btn btn-success" onclick="addTask()">Add Task</button>
+                    </div>
+                    <ul class="list-group" id="taskList">
+                        <!-- Items will be added here dynamically via JS -->
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- PART 1: CLIENT-SIDE ROUTING (SPA Feel) ---
+    function switchRoute(sectionId, navElement) {
+        // Hide all sections
+        document.querySelectorAll('.page-section').forEach(el => el.classList.remove('active-section'));
+        // Show target section
+        document.getElementById(sectionId).classList.add('active-section');
+        
+        // Update Nav UI
+        document.querySelectorAll('.nav-link').forEach(el => el.classList.remove('active'));
+        navElement.classList.add('active');
+    }
+
+    // --- PART 2: COMPLEX VALIDATION (Password Strength) ---
+    function checkStrength() {
+        const password = document.getElementById('password').value;
+        const bar = document.getElementById('strengthBar');
+        const text = document.getElementById('strengthText');
+        const btn = document.getElementById('submitBtn');
+
+        // Regex Rules
+        const hasLetters = /[a-zA-Z]/.test(password);
+        const hasNumbers = /\d/.test(password);
+        const hasSpecial = /[!@#$%^&*]/.test(password);
+        const isLong = password.length >= 8;
+
+        // Reset classes
+        bar.className = 'strength-bar';
+
+        if (password.length === 0) {
+            bar.style.width = '0%';
+            text.innerText = "Strength: None";
+        } else if (isLong && hasLetters && hasNumbers && hasSpecial) {
+            bar.classList.add('strong');
+            text.innerText = "Strength: Strong (Great job!)";
+            text.style.color = "green";
+            btn.disabled = false; // Enable button only if strong
+        } else if (password.length > 5 && (hasLetters && hasNumbers)) {
+            bar.classList.add('medium');
+            text.innerText = "Strength: Medium (Add special chars)";
+            text.style.color = "orange";
+            btn.disabled = true;
+        } else {
+            bar.classList.add('weak');
+            text.innerText = "Strength: Weak";
+            text.style.color = "red";
+            btn.disabled = true;
+        }
+    }
+
+    // --- PART 3: DYNAMIC DOM (Add/Remove Elements) ---
+    function addTask() {
+        const input = document.getElementById('taskInput');
+        const list = document.getElementById('taskList');
+        const taskText = input.value;
+
+        if (taskText === "") return alert("Please enter a task!");
+
+        // Create new List Item
+        const li = document.createElement('li');
+        li.className = "list-group-item d-flex justify-content-between align-items-center";
+        
+        // Insert HTML into the new element
+        li.innerHTML = `
+            <span>${taskText}</span>
+            <button class="btn btn-sm btn-danger" onclick="removeTask(this)">Delete</button>
+        `;
+
+        // Append to the list (Dynamic Update)
+        list.appendChild(li);
+        
+        // Clear input
+        input.value = "";
+    }
+
+    function removeTask(button) {
+        // Remove the parent <li> of the clicked button
+        button.parentElement.remove();
+    }
+</script>
+
+</body>
+</html>
